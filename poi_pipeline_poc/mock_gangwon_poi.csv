@@ -1,0 +1,5 @@
+pub_id,name,si_do,si_gun_gu,category,address,lng,lat
+001,Manseok,Gangwon,Sokchosi,Food,Sokchosi Road 72,128.5878,38.1945
+002,Bongpo,Gangwon,Sokchosi,Food,Sokchosi Road 223,128.5999,38.2215
+003,Chilsung,Gangwon,Sokchosi,Cafe,Sokchosi Road 45,128.5855,38.2001
+004,Halmeoni,Gangwon,Gangneung,Food,Gangneung Road 21,128.9000,37.8000

@@ -1,0 +1,4 @@
+=====================================================
+Phase 2: Level 0 Data Loading Pipeline (Mock)
+=====================================================
+[*] DB Load Complete: 3 records saved to poi_baseline.

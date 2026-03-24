@@ -1,0 +1,26 @@
+[
+  {
+    "id": "https://smartstore.naver.com/chilsungboatyard",
+    "naver_raw_title": "칠성조선소",
+    "matched_title": "칠성조선소",
+    "naver_address": "강원특별자치도 속초시 교동 664-110 칠성조선소",
+    "naver_category": "음식점>카페,디저트",
+    "google_enriched_data": {}
+  },
+  {
+    "id": "https://www.instagram.com/hyoki.coffee",
+    "naver_raw_title": "효키",
+    "matched_title": "효키",
+    "naver_address": "강원특별자치도 속초시 청학동 486-115 1층",
+    "naver_category": "카페,디저트>카페",
+    "google_enriched_data": {}
+  },
+  {
+    "id": "https://www.instagram.com/chungchodam",
+    "naver_raw_title": "청초담",
+    "matched_title": "청초담",
+    "naver_address": "강원특별자치도 속초시 교동 1019-4 1층",
+    "naver_category": "음식점>카페,디저트",
+    "google_enriched_data": {}
+  }
+]

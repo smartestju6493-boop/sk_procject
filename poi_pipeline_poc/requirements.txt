@@ -1,0 +1,7 @@
+requests
+playwright
+python-dotenv
+thefuzz
+pandas
+sqlalchemy
+psycopg2-binary
