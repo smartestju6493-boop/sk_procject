@@ -1,0 +1,134 @@
+﻿python : C:\Users\smar
+t\miniconda3\Lib\site-
+packages\requests\__in
+it__.py:113: RequestsD
+ependencyWarning: urll
+ib3 (2.5.0) or chardet
+ (7.2.0)/charset_norma
+lizer (3.3.2) doesn't 
+match a supported vers
+ion!
+위치 줄:1 문자:1
++ python test_ocr.py 2
+>&1 | Out-File -FilePa
+th test_ocr_out.txt -E
+ncodi ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (C:\Users\s   
+ mart\...ported ve    
+rsion!:String) []    ,
+ RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+  warnings.warn(
+[33mChecking connecti
+vity to the model host
+ers, this may take a w
+hile. To bypass this c
+heck, set `PADDLE_PDX_
+DISABLE_MODEL_SOURCE_C
+HECK` to `True`.[0m
+정보: 제공된 패턴에 해당되는 파일을 찾
+지 못했습니다.
+C:\Users\smart\minicon
+da3\Lib\site-packages\
+paddle\utils\cpp_exten
+sion\extension_utils.p
+y:712: UserWarning: No
+ ccache found. Please 
+be aware that recompil
+ing all source files m
+ay be required. You ca
+n download and install
+ ccache from: https://
+github.com/ccache/ccac
+he/blob/master/doc/INS
+TALL.md
+  warnings.warn(warnin
+g_message)
+[32mCreating model: (
+'PP-LCNet_x1_0_doc_ori
+', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\PP-LCNet
+_x1_0_doc_ori`.[0m
+WARNING: Logging befor
+e InitGoogleLogging() 
+is written to STDERR
+I0324 13:04:22.140300 
+27068 onednn_context.c
+c:81] oneDNN v3.6.2
+[32mCreating model: (
+'UVDoc', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\UVDoc`.
+[0m
+[32mCreating model: (
+'PP-LCNet_x1_0_textlin
+e_ori', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\PP-LCNet
+_x1_0_textline_ori`.[
+0m
+[32mCreating model: (
+'PP-OCRv5_server_det',
+ None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\PP-OCRv5
+_server_det`.[0m
+[32mCreating model: (
+'korean_PP-OCRv5_mobil
+e_rec', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\korean_P
+P-OCRv5_mobile_rec`.[
+0m
+C:\sk_procject\poi_pip
+eline_poc\test_ocr.py:
+3: DeprecationWarning:
+ Please use `predict` 
+instead.
+  result = ocr.ocr('sa
+mple_menu.jfif')
+[31mNot supported inp
+ut file type! Only PDF
+ and image files ended
+ with suffix `jpg, png
+, jpeg, bmp, pdf` are 
+supported! But recevie
+d `sample_menu.jfif`.
+[0m
+--- OCR RESULT START ---
+<class 'list'>
+[]
+--- OCR RESULT END ---

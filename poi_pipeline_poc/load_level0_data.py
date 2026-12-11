@@ -6,7 +6,7 @@ import os
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-DB_URL = "postgresql://poi_user:poi_password@localhost:5433/poi_db"
+DB_URL = "postgresql://poi_user:poi_password@127.0.0.1:5433/poi_db"
 
 def insert_into_db(df):
     engine = create_engine(DB_URL)
@@ -46,9 +46,9 @@ if __name__ == "__main__":
     # Bypass reading from file to avoid Unicode issues on Windows PoC
     # In production, this will be: pd.read_csv("gangwon_poi.csv", encoding="cp949")
     mock_data = [
-        {"pub_id": "001", "name": "Manseok", "si_gun_gu": "Sokchosi", "category": "Food", "address": "Sokcho Road 72", "lng": 128.5878, "lat": 38.1945},
-        {"pub_id": "002", "name": "Bongpo", "si_gun_gu": "Sokchosi", "category": "Food", "address": "Sokcho Road 223", "lng": 128.5999, "lat": 38.2215},
-        {"pub_id": "003", "name": "Chilsung", "si_gun_gu": "Sokchosi", "category": "Cafe", "address": "Sokcho Road 45", "lng": 128.5855, "lat": 38.2001}
+        {"pub_id": "001", "name": "만석닭강정 (Manseok)", "si_gun_gu": "Sokchosi", "category": "Food", "address": "Sokcho Road 72", "lng": 128.5901, "lat": 38.2045},
+        {"pub_id": "002", "name": "봉포머구리집 (Bongpo)", "si_gun_gu": "Sokchosi", "category": "Food", "address": "Sokcho Road 223", "lng": 128.5857, "lat": 38.2202},
+        {"pub_id": "003", "name": "칠성조선소 (Chilsung)", "si_gun_gu": "Sokchosi", "category": "Cafe", "address": "Sokcho Road 45", "lng": 128.5860, "lat": 38.1990}
     ]
     
     df = pd.DataFrame(mock_data)

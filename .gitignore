@@ -1,0 +1,19 @@
+# 비밀값 (네이버 API 키 등) — .env.example 을 복사해서 사용
+.env
+**/.env
+
+# 파이썬
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 실행 중 생성되는 파일
+poi_pipeline_poc/uploads/
+poi_pipeline_poc/temp_*
+poi_pipeline_poc/_backup_before_menulens/
+
+# 프론트엔드
+node_modules/
+dist/

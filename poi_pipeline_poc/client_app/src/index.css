@@ -1,0 +1,41 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+
+:root {
+  --ink: #1f1c17;
+  --ink-2: #5d574d;
+  --ink-3: #958d80;
+  --paper: #fbf7ef;
+  --paper-2: #f3ecdf;
+  --line: #e4dccd;
+  --accent: #e2532f;
+  --accent-ink: #fff;
+  --ok: #23845a;
+  --ok-bg: #e3f3ea;
+  --warn: #b36b00;
+  --warn-bg: #fdf0d9;
+  --bad: #b8322a;
+  --bad-bg: #fbe4e1;
+  --shadow: 0 10px 30px rgba(40, 30, 10, 0.18);
+  --radius: 16px;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+input { font: inherit; }
+a { color: inherit; }

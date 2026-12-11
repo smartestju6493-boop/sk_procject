@@ -1,12 +1,16 @@
+import sys
 import os
 import json
 import base64
 import requests
 
+if sys.stdout.encoding.lower() != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 OLLAMA_URL = "http://localhost:11434/api/generate"
 # Note: Basic 'qwen2.5' might be a text-only model. If you get an error reading images, 
 # you should try a vision-enabled model like 'llava' or 'qwen2.5-vl' if available via Ollama.
-MODEL_NAME = "qwen2.5" 
+MODEL_NAME = "qwen2.5vl:7b"
 SAMPLE_IMAGE = "sample_menu.jfif"
 
 def encode_image(image_path):
@@ -27,22 +31,25 @@ def extract_menu_via_vlm(image_path):
     
     # Phase 3 : 비정형 데이터 추출을 위한 시스템 프롬프트 최적화 (Optimized Prompt)
     prompt = """
-당신은 대한민국 지역 상가의 이미지 속 텍스트를 정확하게 판독하고 정형화된 JSON 포맷으로 
-변환하는 역할을 맡은 전문 AI 에이전트입니다.
-업로드된 사진(메뉴판, 영업시간 등)을 분석하여 아래 내용만 추출하세요.
+이미지 속 텍스트를 정확하게 판독하여 지정된 JSON 포맷으로만 출력하라.
 
-[요구사항]
-1. 사진 내 텍스트에서 '영업시간(hours)'과 '정기 휴무일(closed_days)'을 정확히 찾으세요.
-2. 메뉴와 가격 정보가 있다면 숫자만 추출하여 리스트(menu)로 매핑하세요 (예: 4,000).
-3. 절대 환각(Hallucination)을 일으키지 마시고, 텍스트에서 찾을 수 없는 항목은 null 또는 빈 리스트 [] 로 처리하세요.
-4. 인사말, 변환 과정, 부연 설명 등 일체의 다른 출력 없이 오직 요구된 포맷의 JSON만 응답하세요.
+[데이터 추출 및 정제 규칙]
+1. 영업시간(hours): 이미지에 시간이 있다면 "HH:MM - HH:MM" 형식으로 정제하라. 없으면 null.
+2. 휴무일(closed_days): 휴무 안내가 있다면 요일이나 날짜를 추출하라. 없으면 null.
+3. 메뉴(menu): 메뉴명(name)과 가격(price)을 정확히 매핑하라.
+   - 가격(price)은 '원', ',', '\\' 등의 기호를 모두 제거하고 순수 '정수(Integer)' 타입으로만 변환하라. (예: "15,000원" -> 15000)
+   - "싯가", "변동", "무료" 등 숫자로 변환할 수 없는 가격은 price 필드를 null로 처리하고, name 필드에 해당 내용을 병기하라. (예: {"name": "활어회(싯가)", "price": null})
+4. 환각(Hallucination) 금지: 이미지에서 식별할 수 없는 정보는 절대 유추하지 말고 null 또는 빈 배열 []을 반환하라.
+5. 마크다운 태그(```json 등)나 부연 설명, 인사말을 절대 포함하지 마라. 오직 순수한 JSON 객체 텍스트만 출력하라.
 
-[출력 JSON 포맷]
+[출력 JSON 포맷 예시]
 {
-  "hours": "00:00 - 00:00 형식",
-  "closed_days": "휴무일 문자열",
+  "hours": "09:00 - 20:00",
+  "closed_days": "매주 화요일",
   "menu": [
-    {"name": "수제돈까스", "price": 10000}
+    {"name": "오징어순대", "price": 15000},
+    {"name": "모듬회(대)", "price": 80000},
+    {"name": "대게(싯가)", "price": null}
   ]
 }
 """
@@ -63,8 +70,9 @@ def extract_menu_via_vlm(image_path):
         
         # JSON 포맷팅 출력
         parsed_json = json.loads(result_content)
-        print("\n✅ [로컬 VLM 이미지 파싱 및 추출 최종 결과]")
-        print(json.dumps(parsed_json, indent=2, ensure_ascii=False))
+        print("\n✅ [로컬 VLM 이미지 파싱 및 추출 완료]")
+        # print(json.dumps(parsed_json, indent=2, ensure_ascii=False))
+        return parsed_json
         
     except requests.exceptions.ConnectionError:
         print("\n[!] 연결 에러: Ollama 프로세스가 백그라운드에 켜져 있는지 확인하세요.")
@@ -77,6 +85,7 @@ def extract_menu_via_vlm(image_path):
         print("해결책: 멀티모달(Vision)을 공식 지원하는 `llava`, `bakllava`, `llama3-vision` 등으로 MODEL_NAME을 변경해 보세요.")
         if 'response' in locals():
             print(f"원시 에러 응답: {response.text}")
+        return None
 
 if __name__ == "__main__":
     print("=====================================================")

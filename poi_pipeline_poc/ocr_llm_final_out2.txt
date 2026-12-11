@@ -1,0 +1,220 @@
+﻿python : C:\Users\smar
+t\miniconda3\Lib\site-
+packages\requests\__in
+it__.py:113: RequestsD
+ependencyWarning: urll
+ib3 (2.5.0) or chardet
+ (7.2.0)/charset_norma
+lizer (3.3.2) doesn't 
+match a supported vers
+ion!
+위치 줄:1 문자:52
++ ... MODEL_SOURCE_CHE
+CK='True'; python loca
+l_ocr_llm_agent.py 2>&
+1 | Out-F ...
++                     
+           ~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (C:\Users\s   
+ mart\...ported ve    
+rsion!:String) []    ,
+ RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+  warnings.warn(
+[33mConnectivity chec
+k to the model hoster 
+has been skipped becau
+se `PADDLE_PDX_DISABLE
+_MODEL_SOURCE_CHECK` i
+s enabled.[0m
+정보: 제공된 패턴에 해당되는 파일을 찾
+지 못했습니다.
+C:\Users\smart\minicon
+da3\Lib\site-packages\
+paddle\utils\cpp_exten
+sion\extension_utils.p
+y:712: UserWarning: No
+ ccache found. Please 
+be aware that recompil
+ing all source files m
+ay be required. You ca
+n download and install
+ ccache from: https://
+github.com/ccache/ccac
+he/blob/master/doc/INS
+TALL.md
+  warnings.warn(warnin
+g_message)
+[32mCreating model: (
+'PP-LCNet_x1_0_doc_ori
+', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\PP-LCNet
+_x1_0_doc_ori`.[0m
+[32mCreating model: (
+'UVDoc', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\UVDoc`.
+[0m
+[32mCreating model: (
+'PP-LCNet_x1_0_textlin
+e_ori', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\PP-LCNet
+_x1_0_textline_ori`.[
+0m
+[32mCreating model: (
+'PP-OCRv5_server_det',
+ None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\PP-OCRv5
+_server_det`.[0m
+[32mCreating model: (
+'korean_PP-OCRv5_mobil
+e_rec', None)[0m
+[32mModel files alrea
+dy exist. Using cached
+ files. To redownload,
+ please delete the dir
+ectory manually: `C:\U
+sers\smart\.paddlex\of
+ficial_models\korean_P
+P-OCRv5_mobile_rec`.[
+0m
+=====================================================
+>> Two-Stage OCR+LLM Pipeline (PaddleOCR + Qwen2.5)
+=====================================================
+[*] Stage 1: PaddleOCR 텍스트 추출 시작 (sample_menu.jfif)
+[*] 이미지 포맷 변환: .jfif → .jpg (PaddleOCR 호환)
+
+[*] Stage 2: 로컬 LLM (Qwen2.5) JSON 구조화 시작
+--- [OCR 추출 원문] ---
+생선구이 정식
+15,000
+된장피개
+3,000
+주혁함
+3,000
+수제왕갈비
+13,000
+공기밥
+1,000
+잔치국수
+4,000
+열
+부국수
+4,000
+생션모듬찌개츠45,000
+50소r
+4,000
+4,000
+$35,000
+주
+4,000
+막
+걸리
+4,000
+정하
+5,000
+25,000
+목
+분자
+12,000
+료수
+2,000
+-----------------------
+
+[OK] [투 스테이지 파이프라인 최종 결과]
+{
+  "hours": null,
+  "closed_days": null,
+  "menu": [
+    {
+      "name": "생선구이 정식",
+      "price": 15000
+    },
+    {
+      "name": "된장피개",
+      "price": 3000
+    },
+    {
+      "name": "주혁함",
+      "price": 3000
+    },
+    {
+      "name": "수제왕갈비",
+      "price": 13000
+    },
+    {
+      "name": "공기밥",
+      "price": 1000
+    },
+    {
+      "name": "잔치국수",
+      "price": 4000
+    },
+    {
+      "name": "부국수",
+      "price": 4000
+    },
+    {
+      "name": "생션모듬찌개츠",
+      "price": 45000
+    },
+    {
+      "name": "50소",
+      "price": 4000
+    },
+    {
+      "name": "$35,000",
+      "price": null
+    },
+    {
+      "name": "막걸리",
+      "price": 4000
+    },
+    {
+      "name": "정하",
+      "price": 5000
+    },
+    {
+      "name": "25,000",
+      "price": null
+    },
+    {
+      "name": "분자",
+      "price": 12000
+    },
+    {
+      "name": "료수",
+      "price": 2000
+    }
+  ]
+}
