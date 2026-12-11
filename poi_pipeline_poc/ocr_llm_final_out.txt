@@ -1,0 +1,55 @@
+﻿python : C:\Users\smar
+t\miniconda3\Lib\site-
+packages\requests\__in
+it__.py:113: RequestsD
+ependencyWarning: urll
+ib3 (2.5.0) or chardet
+ (7.2.0)/charset_norma
+lizer (3.3.2) doesn't 
+match a supported vers
+ion!
+위치 줄:1 문자:1
++ python local_ocr_llm
+_agent.py 2>&1 | Out-F
+ile -FilePath ocr_llm_
+final ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (C:\Users\s   
+ mart\...ported ve    
+rsion!:String) []    ,
+ RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+  warnings.warn(
+[33mChecking connecti
+vity to the model host
+ers, this may take a w
+hile. To bypass this c
+heck, set `PADDLE_PDX_
+DISABLE_MODEL_SOURCE_C
+HECK` to `True`.[0m
+=====================================================
+Traceback (most recent
+ call last):
+  File "C:\sk_procject
+\poi_pipeline_poc\loca
+l_ocr_llm_agent.py", l
+ine 110, in <module>
+    print("\U0001f680 
+Two-Stage OCR+LLM 파이프라
+인 (PaddleOCR + Qwen2.5
+)")
+    ~~~~~^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'c
+p949' codec can't enco
+de character '\U0001f6
+80' in position 0: ill
+egal multibyte sequenc
+e

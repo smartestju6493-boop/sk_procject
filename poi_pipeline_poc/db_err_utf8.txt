@@ -1,0 +1,238 @@
+﻿python : 2026-03-24 13
+:58:29,022 [INFO] 총 2개
+의 파싱된 데이터를 읽었습니다.
+위치 줄:1 문자:1
++ python load_enriched
+_data.py > db_err2.txt
+ 2>&1; powershell -c "
+Get-C ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (2026-03-24   
+  13:5...파싱된 데이터를     
+읽었습니다.:String) []    ,
+ RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+=====================================================
+Phase 3: Load Enriched Data (LLM Parsed Menu) to DB
+=====================================================
+Traceback (most recent
+ call last):
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 196
+7, in _exec_single_con
+text
+    self.dialect.do_ex
+ecute(
+    ~~~~~~~~~~~~~~~~~~
+~~~~~^
+        cursor, str_st
+atement, effective_par
+ameters, context
+        ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\default.py", line 
+952, in do_execute
+    cursor.execute(sta
+tement, parameters)
+    ~~~~~~~~~~~~~~^^^^
+^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.Syntax
+Error: syntax error at
+ or near ":"
+LINE 3:               
+  SET llm_parsed_menu 
+= :menu_json::jsonb, 
+                      
+                      
+  ^
+
+
+The above exception wa
+s the direct cause of 
+the following exceptio
+n:
+
+Traceback (most recent
+ call last):
+  File "C:\sk_procject
+\poi_pipeline_poc\load
+_enriched_data.py", li
+ne 82, in <module>
+    load_enriched_data
+()
+    ~~~~~~~~~~~~~~~~~~
+^^
+  File "C:\sk_procject
+\poi_pipeline_poc\load
+_enriched_data.py", li
+ne 60, in load_enriche
+d_data
+    result = conn.exec
+ute(update_sql, {
+        "menu_json": m
+enu_json_str, "now": d
+atetime.now(), "poi_id
+": poi_id
+    })
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 141
+9, in execute
+    return meth(
+        self,
+        distilled_para
+meters,
+        execution_opti
+ons or NO_OPTIONS,
+    )
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\sql
+\elements.py", line 52
+7, in _execute_on_conn
+ection
+    return connection.
+_execute_clauseelement
+(
+           ~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+^
+        self, distille
+d_params, execution_op
+tions
+        ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+^^^^^
+    )
+    ^
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 164
+1, in _execute_clausee
+lement
+    ret = self._execut
+e_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cach
+e_hit,
+    )
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 184
+6, in _execute_context
+    return self._exec_
+single_context(
+           ~~~~~~~~~~~
+~~~~~~~~~~~~~~^
+        dialect, conte
+xt, statement, paramet
+ers
+        ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+^^^
+    )
+    ^
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 198
+6, in _exec_single_con
+text
+    self._handle_dbapi
+_exception(
+    ~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~^
+        e, str_stateme
+nt, effective_paramete
+rs, cursor, context
+        ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 236
+3, in _handle_dbapi_ex
+ception
+    raise sqlalchemy_e
+xception.with_tracebac
+k(exc_info[2]) from e
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\base.py", line 196
+7, in _exec_single_con
+text
+    self.dialect.do_ex
+ecute(
+    ~~~~~~~~~~~~~~~~~~
+~~~~~^
+        cursor, str_st
+atement, effective_par
+ameters, context
+        ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\smart
+\miniconda3\Lib\site-p
+ackages\sqlalchemy\eng
+ine\default.py", line 
+952, in do_execute
+    cursor.execute(sta
+tement, parameters)
+    ~~~~~~~~~~~~~~^^^^
+^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.Program
+mingError: (psycopg2.e
+rrors.SyntaxError) syn
+tax error at or near "
+:"
+LINE 3:               
+  SET llm_parsed_menu 
+= :menu_json::jsonb, 
+                      
+                      
+  ^
+
+[SQL: 
+                UPDATE
+ poi_enriched 
+                SET ll
+m_parsed_menu = :menu_
+json::jsonb, 
+                    la
+st_llm_sync = %(now)s
+                WHERE 
+poi_id = %(poi_id)s
+            ]
+[parameters: {'now': d
+atetime.datetime(2026,
+ 3, 24, 13, 58, 29, 63
+289), 'poi_id': 'pub_0
+01'}]
+(Background on this er
+ror at: https://sqlalc
+he.me/e/20/f405)

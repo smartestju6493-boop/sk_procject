@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메뉴렌즈 메뉴판 정리기</title>
+<meta name="claude:search" content="리뷰나 블로그에서 받은 식당 메뉴판 사진을 올리면 AI가 메뉴와 가격을 읽어 한 장의 깔끔한 메뉴판으로 정리해 주는 도구입니다. 가게를 추가하고 사진을 여러 장 올리면 최신 사진 기준 가격, 가격 변동 이력, 영업시간이 분식집 메뉴판처럼 붉은 제목과 점선으로 정리됩니다. 메뉴판 OCR, 가격 비교, 맛집 메모장과 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동네 식당 벽에 붙은 메뉴판처럼 또렷하고 친근하게, 도구로서는 차분하게
+   IDEA: 분식집 벽 메뉴판 — 붉은 간판 띠, 굵은 간판 글씨, 점선으로 이어진 가격
+   PICTURE: 선택한 가게의 정리된 메뉴판 자체가 화면의 주인공
+   COLOUR/TYPE: 간판 빨강 + 형광 노랑 강조 + 흰 종이 / Black Han Sans 제목, Gothic A1 본문
+   LAYOUT: 붉은 띠 아래 [가게 목록 | 메뉴판 | 사진 올리기·출처], 600px 이하에선 세로로 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#121110);--paper:light-dark(#fff,#1d1b19);--ink:light-dark(#1a1a1a,#f2efe9);--ink2:light-dark(#5e5a55,#b9b3aa);--line:light-dark(#e2ddd5,#34302c);--red:#c8102e;--redink:light-dark(#c8102e,#ff6b6b);--yel:#ffd23f;--ok:light-dark(#1d7a4c,#5bd69a);--okbg:light-dark(#e2f4ea,#173826);--warn:light-dark(#9a5b00,#ffc066);--warnbg:light-dark(#fff1d6,#3b2a0e);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fde5e2,#3d1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,.sign{font-family:"Black Han Sans","Gothic A1",sans-serif;font-weight:400;letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.muted{color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 16px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;border-bottom:6px solid var(--yel)}
+.top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05}
+.top p{margin:0 0 6px;font-size:15px;opacity:.92;max-width:60ch}
+.note{flex-basis:100%;font-size:13px;opacity:.85;margin:0}
+</style>
+<header class="top">
+  <h1>메뉴렌즈</h1>
+  <p>리뷰·블로그에서 받은 메뉴판 사진을 올리면 AI가 읽어서 한 장의 메뉴판으로 정리해요.</p>
+  <p class="note" id="saveNote">저장소 연결 중…</p>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr) 330px;gap:20px;padding:20px max(3vw,14px) 40px;max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:1100px){.wrap{grid-template-columns:220px minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{margin:0 0 10px;font-size:20px}
+.shops ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+@media(max-width:700px){.shops ul{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.shops li{flex:none;scroll-snap-align:start}}
+.shop{width:100%;text-align:left;border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;min-height:44px;display:flex;flex-direction:column}
+.shop b{font-weight:800}.shop small{color:var(--ink2);font-size:13px}
+.shop.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.shop.on small{color:inherit;opacity:.75}
+.addform{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:12px}
+.addform input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-weight:800;padding:0 14px}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+</style>
+<main class="wrap">
+  <section class="panel shops" aria-label="가게 목록">
+    <h2>가게</h2>
+    <ul id="shopList"></ul>
+    <form class="addform" id="addForm" autocomplete="off">
+      <input id="fName" placeholder="가게 이름 (예: 바다마루 닭강정)" required maxlength="60">
+      <input id="fArea" placeholder="지역 (예: 속초 중앙시장)" maxlength="40">
+      <input id="fCat" placeholder="업종 (예: 치킨, 횟집)" maxlength="30">
+      <button class="btn" type="submit">가게 추가</button>
+    </form>
+  </section>
+
+<style>
+.board{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board-head{padding:18px 20px 14px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between}
+.board-head h2{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.05;text-wrap:balance}
+.board-head .sub{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.fresh{display:inline-block;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:800}
+.f-fresh{background:var(--okbg);color:var(--ok)}.f-aging{background:var(--warnbg);color:var(--warn)}.f-stale{background:var(--badbg);color:var(--bad)}.f-unknown{background:var(--bg);color:var(--ink2)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 20px;margin:0;border-bottom:1px solid var(--line);font-size:15px}
+.meta div{display:flex;gap:8px}.meta dt{color:var(--ink2)}.meta dd{margin:0;font-weight:800;white-space:nowrap}
+.tools{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+.tools input{flex:1;min-width:160px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.menu{padding:6px 20px 22px}
+.sec h3{margin:20px 0 4px;font-size:22px;color:var(--redink);display:flex;align-items:center;gap:10px}
+.sec h3::after{content:"";flex:1;height:2px;background:var(--line)}
+.sec ul{list-style:none;margin:0;padding:0}
+.row{padding:7px 0;border-bottom:1px dashed var(--line)}
+.line{display:flex;align-items:baseline;gap:8px}
+.nm{font-weight:800;font-size:17px}
+.dots{flex:1;min-width:14px;border-bottom:3px dotted var(--line);transform:translateY(-5px)}
+.pr{font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr mark{background:var(--yel);color:#1a1a1a;padding:0 4px;border-radius:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;font-size:13px}
+.tag{border-radius:6px;padding:1px 7px;font-weight:800;font-size:12px}
+.t-warn{background:var(--warnbg);color:var(--warn)}.t-ok{background:var(--okbg);color:var(--ok)}
+.var{border:1px solid var(--line);border-radius:7px;padding:1px 8px;color:var(--ink2);white-space:nowrap}.var b{color:var(--ink)}
+.hist{color:var(--warn);font-size:13px}
+.empty{padding:40px 24px;text-align:center;color:var(--ink2)}
+.empty .sign{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
+.disc{margin:0;padding:10px 20px 16px;font-size:13px;color:var(--ink2)}
+</style>
+  <section class="board" aria-live="polite">
+    <div id="board"><div class="empty"><span class="sign">메뉴판 불러오는 중</span></div></div>
+  </section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+@media(max-width:700px){.side{display:contents}.shops{order:1}.up{order:2}.board{order:3}.srcpanel{order:4}}
+.drop{border:3px dashed var(--line);border-radius:12px;padding:18px 14px;text-align:center;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--red);background:light-dark(#fff5f6,#2a1517)}
+.drop p{margin:6px 0 10px;font-size:14px;color:var(--ink2)}
+.drop label{display:inline-flex;align-items:center;justify-content:center}
+#fileIn{position:absolute;width:1px;height:1px;opacity:0}
+.paste{margin-top:12px;text-align:left}
+.paste summary{cursor:pointer;font-weight:800;font-size:14px;min-height:32px}
+.paste textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font:inherit;font-size:16px;margin:8px 0}
+.queue{font-size:14px;margin-top:10px;color:var(--redink);font-weight:800;min-height:1em}
+.srcs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.src{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.thumb{width:56px;height:56px;border-radius:8px;background:var(--bg);object-fit:cover;display:grid;place-items:center;font-size:12px;color:var(--ink2)}
+.src .st{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;justify-self:start}
+.s-parsed{background:var(--okbg);color:var(--ok)}.s-not_menu,.s-working{background:var(--bg);color:var(--ink2)}.s-rejected{background:var(--warnbg);color:var(--warn)}.s-error{background:var(--badbg);color:var(--bad)}
+.src .info{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.src .why{color:var(--ink2)}
+.src .act{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.src input[type=date]{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);font-size:14px}
+.link{background:none;border:0;padding:4px 2px;color:var(--ink2);text-decoration:underline;font-size:13px;min-height:34px}
+</style>
+  <aside class="side">
+    <section class="panel up">
+      <h2>사진 올리기</h2>
+      <div class="drop" id="drop">
+        <p>메뉴판 사진을 끌어다 놓거나 고르세요.<br>여러 장이면 한 장씩 차례로 읽어요.</p>
+        <input id="fileIn" type="file" accept="image/*" multiple>
+        <label class="btn red" for="fileIn">사진 고르기</label>
+        <details class="paste">
+          <summary>사진 대신 리뷰 글 붙여넣기</summary>
+          <textarea id="pasteText" placeholder="예: 물회 15,000원 / 오징어순대 13,000원 … 블로그 글의 가격 부분을 붙여넣으세요"></textarea>
+          <button class="btn" id="pasteBtn" type="button">글에서 메뉴 읽기</button>
+        </details>
+        <div class="queue" id="queue"></div>
+      </div>
+    </section>
+    <section class="panel srcpanel">
+      <h2>사진 출처 <span class="muted" id="srcCount"></span></h2>
+      <ul class="srcs" id="srcs"></ul>
+    </section>
+  </aside>
+</main>
+
+<script>
+{
+/* ---------------------------------------------------------------- 공통 */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = (n) => (n || n === 0 ? Number(n).toLocaleString('ko-KR') + '원' : '');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const dot = (iso) => (iso ? iso.replaceAll('-', '.') : '');
+
+const S = { shops: new Map(), photos: new Map(), sel: null, db: null, sample: null, queue: [], busy: false, filter: '', loaded: false };
+try { S.sel = localStorage.getItem('menulens.sel'); } catch (e) { /* 저장 불가 브라우저 */ }
+
+/* ---------------------------------------------------------------- 가격·이름 정제 (백엔드 menu_aggregator.py 와 같은 규칙) */
+const MARKET = ['싯가', '시가', '시세', '변동', '문의'];
+function parsePrice(v) {
+  if (v === null || v === undefined || typeof v === 'boolean') return null;
+  const ok = (p) => (p >= 100 && p <= 2000000 ? Math.round(p) : null);
+  if (typeof v === 'number') { if (v <= 0) return null; return ok(v < 100 ? v * 1000 : v); }
+  let t = String(v).trim().toLowerCase();
+  if (!t || MARKET.some((w) => t.includes(w))) return null;
+  t = t.replace(/[\s₩원\\]/g, '');
+  const m = t.match(/^(?:(\d+(?:\.\d+)?)만)?(?:(\d+(?:\.\d+)?)천)?(\d+)?$/);
+  if (m && (m[1] || m[2])) return ok((+m[1] || 0) * 10000 + (+m[2] || 0) * 1000 + (+m[3] || 0));
+  if (/^\d{1,3}([,.]\d{3})+$/.test(t)) return parsePrice(+t.replace(/[,.]/g, ''));
+  if (/^\d{1,3},\d$/.test(t)) return parsePrice(+t.replace(',', '.'));
+  if (/^\d+(\.\d+)?$/.test(t)) return parsePrice(+t);
+  return null;
+}
+const normName = (n) => (n || '').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+function cleanName(n) {
+  if (n === null || n === undefined) return null;
+  const t = String(n).replace(/\s+/g, ' ').trim().replace(/^[\s.·:\-~|*•]+|[\s.·:\-~|*•]+$/g, '');
+  if (!t || /^[\d\s,.\-~₩원천만+/]*$/.test(t)) return null;
+  const k = normName(t);
+  if (k.length < 2 || (k.match(/[가-힣a-z]/g) || []).length < 2 || /^[ㄱ-ㅎㅏ-ㅣ]+$/.test(k)) return null;
+  return t.slice(0, 40);
+}
+function sanitize(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const items = []; const seen = new Set();
+  for (const it of Array.isArray(r.menu) ? r.menu : []) {
+    if (!it || typeof it !== 'object') continue;
+    let price = parsePrice(it.price); let note = it.note ? String(it.note).slice(0, 40) : null;
+    if (typeof it.price === 'string' && MARKET.some((w) => it.price.includes(w))) note = note || '시가';
+    const name = cleanName(it.name); if (!name) continue;
+    const variants = (Array.isArray(it.variants) ? it.variants : []).map((v) => ({ label: String(v?.label || '').trim().slice(0, 20), price: parsePrice(v?.price) })).filter((v) => v.label && v.price);
+    if (price === null && variants.length) price = Math.min(...variants.map((v) => v.price));
+    const key = normName(name) + '|' + price; if (seen.has(key)) continue; seen.add(key);
+    items.push({ name, price, section: it.section ? String(it.section).trim().slice(0, 20) : null, variants, note });
+  }
+  const s = (v) => { const x = v == null ? '' : String(v).trim(); return x && !['null', 'none', '없음'].includes(x.toLowerCase()) ? x.slice(0, 60) : null; };
+  const conf = Math.max(0, Math.min(100, parseInt(r.confidence_score, 10) || 0));
+  return { is_valid: r.is_valid !== false, confidence: conf, reason: s(r.reason), hours: s(r.hours), closed_days: s(r.closed_days), menu: items.slice(0, 120) };
+}
+
+/* ---------------------------------------------------------------- 여러 장 병합 */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const jamo = (s) => [...s].map((ch) => { const c = ch.charCodeAt(0) - 0xac00; if (c < 0 || c >= 11172) return ch; const j = JONG[c % 28]; return CHO[(c / 588) | 0] + JUNG[((c % 588) / 28) | 0] + (j === ' ' ? '' : j); }).join('');
+function ratio(a, b) { // Levenshtein ratio (치환 비용 2) = thefuzz.ratio 와 같은 방식
+  const m = a.length, n = b.length; if (!m && !n) return 100;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 2)); prev = cur; }
+  return Math.round(((m + n - prev[n]) / (m + n)) * 100);
+}
+function aggregate(photos) {
+  const recs = photos.filter((p) => p.status === 'parsed' && p.menu?.length).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.confidence || 0) - (a.confidence || 0));
+  const clusters = []; const secOrder = []; let hours = null, closed = null;
+  recs.forEach((rec, rank) => {
+    hours = hours || rec.hours; closed = closed || rec.closed_days;
+    rec.menu.forEach((it, pos) => {
+      const key = normName(it.name); if (!key) return;
+      if (it.section && !secOrder.includes(it.section)) secOrder.push(it.section);
+      let c = clusters.find((x) => x.key === key);
+      if (!c && key.length > 3) { let best = null, bs = 0; const kj = jamo(key); for (const x of clusters) { if (x.key.length <= 3) continue; const s = ratio(kj, jamo(x.key)); if (s > bs) { bs = s; best = x; } } if (bs >= 88) c = best; }
+      if (!c) { c = { key, order: [rank, pos], names: new Map(), obs: [] }; clusters.push(c); }
+      c.names.set(it.name, (c.names.get(it.name) || 0) + 1);
+      c.obs.push({ ...it, date: rec.date, pid: rec.id });
+    });
+  });
+  const menu = clusters.map((c) => {
+    const name = [...c.names.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const priced = c.obs.filter((o) => o.price);
+    const seen = []; for (const o of priced) if (!seen.some((s) => s.price === o.price && s.date === o.date)) seen.push({ price: o.price, date: o.date });
+    const secs = c.obs.map((o) => o.section).filter(Boolean);
+    const section = secs.length ? secs.sort((a, b) => secs.filter((x) => x === b).length - secs.filter((x) => x === a).length)[0] : null;
+    return { name, price: priced[0]?.price ?? null, section, variants: c.obs.find((o) => o.variants?.length)?.variants || [], note: c.obs.find((o) => o.note)?.note || null,
+      seen: new Set(c.obs.map((o) => o.pid)).size, changed: new Set(seen.map((s) => s.price)).size > 1, history: seen.slice(0, 5), order: c.order };
+  });
+  menu.sort((a, b) => { const ia = a.section && secOrder.includes(a.section) ? secOrder.indexOf(a.section) : secOrder.length, ib = b.section && secOrder.includes(b.section) ? secOrder.indexOf(b.section) : secOrder.length; return ia - ib || a.order[0] - b.order[0] || a.order[1] - b.order[1]; });
+  const prices = menu.map((m) => m.price).filter(Boolean);
+  return { menu, hours, closed, range: prices.length ? [Math.min(...prices), Math.max(...prices)] : null, count: recs.length, last: recs.find((r) => r.date)?.date || null };
+}
+function freshness(iso) {
+  if (!iso) return { k: 'unknown', t: '사진 날짜 미상' };
+  const mo = (Date.now() - new Date(iso + 'T00:00:00').getTime()) / 2.63e9;
+  if (mo <= 6) return { k: 'fresh', t: '최근 정보' };
+  if (mo <= 18) return { k: 'aging', t: `${Math.round(mo)}개월 전 사진` };
+  return { k: 'stale', t: `${Math.floor(mo / 12)}년 이상 지난 사진` };
+}
+
+/* ---------------------------------------------------------------- 그리기 */
+const photosOf = (sid) => [...S.photos.values()].filter((p) => p.shopId === sid);
+function renderShops() {
+  const list = [...S.shops.values()].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  $('shopList').innerHTML = list.map((s) => {
+    const n = aggregate(photosOf(s.id)).menu.length;
+    return `<li><button class="shop${s.id === S.sel ? ' on' : ''}" data-shop="${esc(s.id)}"><b>${esc(s.name)}</b><small>${esc([s.area, n ? `메뉴 ${n}개` : '메뉴판 없음'].filter(Boolean).join(' · '))}</small></button></li>`;
+  }).join('') || '<li class="muted">왼쪽 아래에서 가게를 추가하세요.</li>';
+}
+function menuHtml(ag) {
+  const q = S.filter.trim(); const items = q ? ag.menu.filter((m) => m.name.includes(q)) : ag.menu;
+  const groups = []; for (const m of items) { const k = m.section || '메뉴'; let g = groups.find((x) => x.k === k); if (!g) groups.push(g = { k, items: [] }); g.items.push(m); }
+  const row = (m) => `<li class="row"><div class="line"><span class="nm">${esc(m.name)}</span><span class="dots"></span><span class="pr">${m.price ? `<mark>${won(m.price)}</mark>` : esc(m.note || '가격 미확인')}</span></div>${
+    (m.changed || m.seen > 1 || m.variants.length) ? `<div class="tags">${m.changed ? '<span class="tag t-warn">가격 변동</span>' : m.seen > 1 ? `<span class="tag t-ok">사진 ${m.seen}장 일치</span>` : ''}${m.variants.map((v) => `<span class="var">${esc(v.label)} <b>${won(v.price)}</b></span>`).join('')}${
+      m.changed ? `<span class="hist">${m.history.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).map((h) => `${esc(h.date ? dot(h.date).slice(2, 7) : '')} ${won(h.price)}`).join(' → ')}</span>` : ''}</div>` : ''}</li>`;
+  return groups.map((g) => `<section class="sec"><h3>${esc(g.k)}</h3><ul>${g.items.map(row).join('')}</ul></section>`).join('') || `<p class="muted">'${esc(q)}' 메뉴가 없어요.</p>`;
+}
+function renderBoard() {
+  const shop = S.shops.get(S.sel);
+  if (!shop) { $('board').innerHTML = `<div class="empty"><span class="sign">${S.loaded ? '가게를 골라 주세요' : '메뉴판 불러오는 중'}</span>가게를 추가하고 메뉴판 사진을 올리면 이곳에 정리된 메뉴판이 나타나요.</div>`; return; }
+  const ag = aggregate(photosOf(shop.id)); const f = freshness(ag.last);
+  // 메뉴 검색창에 입력 중이면 검색창은 그대로 두고 목록만 바꾼다 (한글 입력이 끊기지 않게)
+  if (document.activeElement?.id === 'filterIn' && $('menuList') && ag.menu.length) { $('menuList').innerHTML = menuHtml(ag); return; }
+  $('board').innerHTML = `<div class="board-head"><div><h2>${esc(shop.name)}</h2><p class="sub">${esc([shop.area, shop.category].filter(Boolean).join(' · ') || '지역·업종 미입력')}</p></div>${
+    ag.menu.length ? `<span class="fresh f-${f.k}">${esc(f.t)}${ag.last ? ` · ${dot(ag.last)}` : ''}</span>` : ''}</div>${
+    ag.menu.length ? `<dl class="meta"><div><dt>메뉴</dt><dd>${ag.menu.length}개 · 사진 ${ag.count}장</dd></div>${ag.range ? `<div><dt>가격대</dt><dd>${won(ag.range[0])} ~ ${won(ag.range[1])}</dd></div>` : ''}${ag.hours ? `<div><dt>영업</dt><dd>${esc(ag.hours)}</dd></div>` : ''}${ag.closed ? `<div><dt>휴무</dt><dd>${esc(ag.closed)}</dd></div>` : ''}</dl>
+    <div class="tools"><input id="filterIn" placeholder="메뉴 찾기" value="${esc(S.filter)}" aria-label="메뉴 찾기"><button class="btn" id="copyBtn" type="button">메뉴판 텍스트 복사</button><button class="btn" id="delShop" type="button">가게 삭제</button></div>
+    <div class="menu" id="menuList">${menuHtml(ag)}</div>
+    <p class="disc">사진을 AI가 읽어 정리한 정보예요. 가장 최근 사진의 가격을 보여주며, 실제와 다를 수 있어요.</p>`
+    : `<div class="empty"><span class="sign">아직 메뉴판이 없어요</span>오른쪽에서 이 가게 메뉴판 사진을 올려 주세요. 블로그·리뷰 사진을 여러 장 올리면 최신 가격 기준으로 합쳐 드려요.<div class="tools" style="justify-content:center"><button class="btn" id="delShop" type="button">가게 삭제</button></div></div>`}`;
+}
+const STATUS = { parsed: '메뉴 추출', not_menu: '메뉴판 아님', rejected: '다른 가게로 판단', error: '오류', working: '읽는 중' };
+function renderSources() {
+  if ($('srcs').contains(document.activeElement)) return; // 날짜 고치는 중엔 다시 그리지 않음
+  const list = photosOf(S.sel).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('srcCount').textContent = list.length ? list.length + '장' : '';
+  $('srcs').innerHTML = list.map((p) => `<li class="src">${p.thumb && p.thumb.startsWith('data:image/') ? `<img class="thumb" alt="" src="${esc(p.thumb)}">` : `<span class="thumb">${p.kind === 'text' ? '글' : '사진'}</span>`}<div class="info"><span class="st s-${esc(p.status)}">${esc(STATUS[p.status] || p.status)}${p.status === 'parsed' ? ` · ${p.menu.length}개` : ''}</span>${
+    p.reason && p.status !== 'parsed' ? `<span class="why">${esc(p.reason)}</span>` : ''}<span class="act"><input type="date" value="${esc(p.date || '')}" data-date="${esc(p.id)}" aria-label="사진 날짜" max="${today()}"><button class="link" data-del="${esc(p.id)}" type="button">${S.confirm === p.id ? '정말 지울까요?' : '지우기'}</button></span></div></li>`).join('') || '<li class="muted">아직 올린 사진이 없어요.</li>';
+}
+function renderAll() { renderShops(); renderBoard(); renderSources(); }
+
+/* ---------------------------------------------------------------- 저장 (db 없으면 이 화면에서만 유지) */
+async function save(col, obj) { if (col === 'shops') S.shops.set(obj.id, obj); else S.photos.set(obj.id, obj); renderAll(); if (S.db) { try { await S.db.doc(`${col}/${obj.id}`).set(obj); } catch (e) { note('저장하지 못했어요: ' + (e.message || e.code)); } } }
+async function remove(col, id) { (col === 'shops' ? S.shops : S.photos).delete(id); renderAll(); if (S.db) { try { await S.db.doc(`${col}/${id}`).delete(); } catch (e) { note('삭제하지 못했어요: ' + (e.message || e.code)); } } }
+const note = (t) => { $('saveNote').textContent = t; };
+
+/* ---------------------------------------------------------------- 이미지 처리 */
+async function exifDate(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xffd8) return null;
+    let o = 2;
+    while (o < v.byteLength - 4) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xffe1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949; const u16 = (p) => v.getUint16(t + p, le), u32 = (p) => v.getUint32(t + p, le);
+        const readIfd = (off, want) => { const n = u16(off); for (let i = 0; i < n; i++) { const e = off + 2 + i * 12; if (want.includes(u16(e))) return { tag: u16(e), val: u32(e + 8), cnt: u32(e + 4) }; } return null; };
+        const str = (p) => { let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(t + p + i)); return s; };
+        const ifd0 = u32(4); const exif = readIfd(ifd0, [0x8769]);
+        let hit = exif && readIfd(exif.val, [0x9003, 0x9004]); if (!hit) hit = readIfd(ifd0, [0x0132]);
+        const m = hit && str(hit.val).match(/^(\d{4}):(\d{2}):(\d{2})/);
+        return m && +m[1] > 2004 ? `${m[1]}-${m[2]}-${m[3]}` : null;
+      }
+      o += 2 + len;
+    }
+  } catch (e) { /* EXIF 없음 */ }
+  return null;
+}
+function loadImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('이 형식의 사진은 열 수 없어요 (HEIC는 JPG로 바꿔 주세요).')); }; i.src = u; }); }
+function resize(img, max, q, asBlob) {
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return asBlob ? new Promise((r) => c.toBlob(r, 'image/jpeg', q)) : c.toDataURL('image/jpeg', q);
+}
+
+/* ---------------------------------------------------------------- AI 판독 */
+const PROMPT = (shop, text) => `당신은 대한민국 식당 메뉴판을 읽어 JSON 으로만 답하는 정리 에이전트입니다.
+[대상 가게] 이름: ${shop.name} / 지역: ${shop.area || '모름'} / 업종: ${shop.category || '모름'}
+${text ? `[리뷰 글]\n${text}\n` : '[첨부 사진]을 읽으세요.\n'}
+규칙
+1. 메뉴판·가격표(또는 가격이 적힌 리뷰 글)가 아니거나 대상 가게와 명백히 다른 가게의 메뉴면 is_valid=false, confidence_score 60 미만, reason 에 짧은 한국어 이유.
+   상호가 안 보여도 업종에 맞는 메뉴판이면 is_valid=true, confidence_score 60~100.
+2. menu 의 각 항목: {"section": 메뉴판의 구분 제목 또는 null, "name": 메뉴명(흐린 글자는 문맥상 맞는 표준어로), "price": 원 단위 정수, "variants": [{"label":"중","price":18000}] 또는 [], "note": "시가" 등 또는 null}
+   천원 단위를 생략해 "15"라고 쓴 메뉴판이면 15000. 싯가/시가는 price=null, note="시가". 읽을 수 없는 조각은 넣지 마세요.
+3. hours 는 "HH:MM - HH:MM" 또는 null, closed_days 는 문자열 또는 null.
+JSON 객체 하나만 출력: {"is_valid":true,"confidence_score":90,"reason":null,"hours":null,"closed_days":null,"menu":[...]}`;
+
+async function readWithClaude(shop, { blob, text }) {
+  if (!S.sample) throw Object.assign(new Error('이 화면에서는 AI 판독을 쓸 수 없어요.'), { code: 'not_granted' });
+  const opts = { modelTier: 'default', cache: false };
+  if (blob) opts.images = [blob];
+  const out = await S.sample.json(PROMPT(shop, text), opts);
+  return sanitize(out);
+}
+
+function enqueue(job) { S.queue.push(job); pump(); }
+async function pump() {
+  if (S.busy) return; S.busy = true;
+  while (S.queue.length) {
+    const job = S.queue.shift(); $('queue').textContent = `AI가 읽는 중… (남은 ${S.queue.length + 1}건)`;
+    const shop = S.shops.get(job.photo.shopId); let rec = { ...job.photo };
+    try {
+      const r = await readWithClaude(shop, job.input);
+      const status = !r.is_valid || r.confidence < 60 ? 'rejected' : r.menu.length ? 'parsed' : 'not_menu';
+      rec = { ...rec, status, menu: status === 'parsed' ? r.menu : [], hours: r.hours, closed_days: r.closed_days, confidence: r.confidence,
+        reason: status === 'rejected' ? r.reason || `이 가게 메뉴판이 아닐 가능성이 높아요 (신뢰도 ${r.confidence})` : status === 'not_menu' ? r.reason || '메뉴와 가격을 찾지 못했어요.' : null };
+    } catch (e) {
+      rec = { ...rec, status: 'error', menu: [], reason: e.code === 'rate_limited' ? '요청이 많아 잠시 멈췄어요. 조금 뒤 다시 올려 주세요.' : e.code === 'not_granted' ? 'AI 사용 허락이 필요해요.' : String(e.message || e).slice(0, 120) };
+      if (e.code === 'rate_limited' || e.code === 'not_granted') { for (const j of S.queue) save('photos', { ...j.photo, status: 'error', reason: rec.reason }); S.queue = []; }
+    }
+    await save('photos', rec);
+  }
+  S.busy = false; $('queue').textContent = '';
+}
+
+async function addFiles(files) {
+  const shop = S.shops.get(S.sel); if (!shop) { $('queue').textContent = '먼저 가게를 고르거나 추가하세요.'; return; }
+  for (const file of [...files].filter((f) => f.type.startsWith('image/') || /\.(heic|jpe?g|png|webp)$/i.test(f.name)).slice(0, 12)) {
+    const base = { id: uid(), shopId: shop.id, kind: 'photo', date: (await exifDate(file)) || today(), createdAt: new Date().toISOString(), status: 'working', menu: [] };
+    try {
+      const img = await loadImg(file);
+      const photo = { ...base, thumb: resize(img, 160, 0.6, false) };
+      await save('photos', photo);
+      enqueue({ photo, input: { blob: await resize(img, 1600, 0.85, true) } });
+    } catch (e) { await save('photos', { ...base, status: 'error', reason: e.message }); }
+  }
+}
+
+/* ---------------------------------------------------------------- 이벤트 */
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault(); const name = $('fName').value.trim(); if (!name) return;
+  const shop = { id: uid(), name: name.slice(0, 60), area: $('fArea').value.trim().slice(0, 40), category: $('fCat').value.trim().slice(0, 30), createdAt: new Date().toISOString() };
+  $('addForm').reset(); S.sel = shop.id; S.filter = ''; try { localStorage.setItem('menulens.sel', shop.id); } catch (er) { /* 무시 */ }
+  save('shops', shop);
+});
+$('shopList').addEventListener('click', (e) => { const b = e.target.closest('[data-shop]'); if (!b) return; S.sel = b.dataset.shop; S.filter = ''; S.confirm = null; try { localStorage.setItem('menulens.sel', S.sel); } catch (er) { /* 무시 */ } renderAll(); });
+$('board').addEventListener('input', (e) => { if (e.target.id === 'filterIn') { S.filter = e.target.value; renderBoard(); } });
+$('board').addEventListener('click', async (e) => {
+  if (e.target.id === 'copyBtn') {
+    const shop = S.shops.get(S.sel); const ag = aggregate(photosOf(S.sel));
+    const txt = [`[${shop.name}] 메뉴판 (최근 사진 ${ag.last ? dot(ag.last) : '날짜 미상'})`, ...ag.menu.map((m) => `- ${m.name}: ${m.price ? won(m.price) : m.note || '가격 미확인'}${m.variants.length ? ' (' + m.variants.map((v) => `${v.label} ${won(v.price)}`).join(', ') + ')' : ''}`)].join('\n');
+    try { await navigator.clipboard.writeText(txt); e.target.textContent = '복사했어요'; } catch (er) { e.target.textContent = '복사가 막혀 있어요'; }
+    setTimeout(() => { if (e.target.isConnected) e.target.textContent = '메뉴판 텍스트 복사'; }, 1800);
+  }
+  if (e.target.id === 'delShop') {
+    if (S.confirm !== 'shop') { S.confirm = 'shop'; e.target.textContent = '한 번 더 누르면 삭제'; return; }
+    const id = S.sel; S.confirm = null; S.sel = null;
+    for (const p of photosOf(id)) await remove('photos', p.id);
+    await remove('shops', id);
+  }
+});
+$('srcs').addEventListener('change', (e) => { const id = e.target.dataset.date; const p = id && S.photos.get(id); if (p && e.target.value) { e.target.blur(); save('photos', { ...p, date: e.target.value }); } });
+$('srcs').addEventListener('click', (e) => { const id = e.target.dataset.del; if (!id) return; if (S.confirm !== id) { S.confirm = id; renderSources(); return; } S.confirm = null; remove('photos', id); });
+$('fileIn').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+$('pasteBtn').addEventListener('click', async () => {
+  const shop = S.shops.get(S.sel); const text = $('pasteText').value.trim();
+  if (!shop) { $('queue').textContent = '먼저 가게를 고르거나 추가하세요.'; return; }
+  if (text.length < 6) { $('queue').textContent = '가격이 들어간 글을 붙여넣어 주세요.'; return; }
+  const photo = { id: uid(), shopId: shop.id, kind: 'text', date: today(), createdAt: new Date().toISOString(), status: 'working', menu: [] };
+  $('pasteText').value = ''; await save('photos', photo); enqueue({ photo, input: { text: text.slice(0, 6000) } });
+});
+
+/* ---------------------------------------------------------------- 시작 */
+renderAll();
+(async () => {
+  const [db, sample] = await Promise.all([claude.use('db'), claude.use('sample')]);
+  S.sample = sample;
+  if (sample) { try { const lim = await sample.limits(); if (!lim?.images) note('이 화면에서는 사진 판독이 꺼져 있어요. 리뷰 글 붙여넣기는 쓸 수 있어요.'); } catch (e) { /* 무시 */ } }
+  else $('queue').textContent = '이 화면에서는 AI 판독을 쓸 수 없어요.';
+  if (!db) { note('로그인하지 않아 이 화면을 닫으면 내용이 사라져요.'); S.loaded = true; renderAll(); return; }
+  S.db = db; note('가게와 메뉴판은 자동 저장돼요. 이 페이지를 공유한 사람과 함께 볼 수 있어요.');
+  const timer = setTimeout(() => { if (!S.loaded) note('저장된 내용을 불러오는 데 오래 걸리고 있어요…'); }, 10000);
+  const sync = (col, map) => db.collection(col).onSnapshot((snap) => {
+    clearTimeout(timer); S.loaded = true;
+    const keep = new Map([...map].filter(([, v]) => v.status === 'working' && !snap.docs.some((d) => d.id === v.id)));
+    map.clear(); for (const d of snap.docs) map.set(d.id, { ...d.data(), id: d.id }); for (const [k, v] of keep) map.set(k, v);
+    if (col === 'shops' && !map.has(S.sel)) S.sel = [...map.keys()][0] || null;
+    renderAll();
+  }, (err) => { clearTimeout(timer); note('저장소 오류: ' + (err.message || err.code)); });
+  sync('shops', S.shops); sync('photos', S.photos);
+})();
+}
+</script>
+</body>
+</html>

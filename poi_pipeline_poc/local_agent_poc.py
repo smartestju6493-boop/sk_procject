@@ -5,7 +5,7 @@ import urllib.parse
 from playwright.sync_api import sync_playwright
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "qwen2.5"  # qwen2.5:7b 등 사용자 환경에 맞춰 변경 가능
+MODEL_NAME = "qwen2.5vl:7b"  # qwen2.5-vl 등 사용자 환경에 맞춰 변경 가능
 
 def scrape_search_text(query):
     """Scrape visible text from a Google search page."""
@@ -91,7 +91,7 @@ JSON 외에 다른 인사말이나 설명은 일절 출력하지 마세요.
         
     except Exception as e:
         print(f"LLM API 에러: {e}")
-        print("힌트: Ollama 서비스가 실행 중인지 확인하고, 모델 이름(qwen2.5)이 정확한지 확인하세요 (`ollama list`)")
+        print("힌트: Ollama 서비스가 실행 중인지 확인하고, 모델 이름(qwen2.5vl:7b)이 정확한지 확인하세요 (`ollama list`)")
         if 'response' in locals():
             print(f"Raw Response: {response.text}")
         return None

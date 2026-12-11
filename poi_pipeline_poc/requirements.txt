@@ -1,7 +1,22 @@
-requests
-playwright
-python-dotenv
-thefuzz
-pandas
+# --- 백엔드 / DB ---
+fastapi
+uvicorn
+python-multipart
+pydantic>=2
 sqlalchemy
 psycopg2-binary
+python-dotenv
+requests
+thefuzz
+pandas
+# --- OCR (PaddleOCR v3.x) ---
+paddleocr>=3.0
+paddlepaddle
+opencv-python
+numpy
+pillow
+# --- 기존 크롤러 POC ---
+playwright
+# --- 테스트 ---
+pytest
+httpx
